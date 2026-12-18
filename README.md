@@ -1,4 +1,5 @@
 # Анализ лояльности пользователей Яндекс Афиши
+# Ссылка на репозиторий: https://github.com/Cristalixx79/mle-analiz-loyalnosti-polzovatelej
 
 ## Описание проекта
 
