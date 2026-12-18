@@ -49,7 +49,7 @@ class DataProcessor:
         db_port = os.getenv('DB_PORT')
         db_name = os.getenv('DB_NAME')
         db_user = os.getenv('DB_USER')
-        db_pass = os.getenv('DB_PASS')
+        db_pass = os.getenv("DB_PWD")
 
         connection_string = 'postgresql+psycopg2://{}:{}@{}:{}/{}'.format(
             db_user,
@@ -151,7 +151,11 @@ class DataProcessor:
         return self.df_filtered
 
     def create_user_profiles(self, quantile = 0.99):
-        df = self.df_filtered
+        df = (
+            self.df_filtered
+            .sort_values(by=["user_id", "created_ts_msk"])
+            .reset_index(drop=True)
+        )
 
         profile = (
             df.groupby("user_id")
@@ -195,6 +199,18 @@ class DataProcessor:
         if top_n is not None:
             stats = stats.head(top_n)
 
+        return stats
+
+    def retention_by_day_of_week(self):
+        order = list(DAYS_OF_WEEK.values())
+        stats = (
+            self.df_profile_filtered.groupby("days_of_week")
+            .agg(
+                users=("user_id", "count"),
+                returned=("is_two", "sum"),
+                retention=("is_two", "mean"),
+            ).reindex(order).dropna(subset=["users"])
+        )
         return stats
 
     def test_hypotheses(self):
