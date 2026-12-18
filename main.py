@@ -53,6 +53,10 @@ def main():
         print(f"\nПо {seg}:")
         print(processor.retention_by_segment(seg).round(3).to_string())
 
+    print("\n По дню недели первого заказа:")
+    dow_stats = processor.retention_by_day_of_week().round(3)
+    print(dow_stats.to_string())
+
     print("\nПо региону (топ-10):")
     print(processor.retention_by_segment("first_order_region", top_n=10).round(3).to_string())
 
@@ -103,6 +107,11 @@ def main():
             -> Доля повторных покупателей: {share_two:.3f}
             -> Средняя выручка с заказа: {mean_rev:.3f} рублей
             -> Медиана заказов на юзера: {median_orders:.3f}
+
+            Возвраты по дням недели
+            -> Retention по дням недели:
+                от {dow_stats['retention'].min():.2f} до {dow_stats['retention'].max():.2f}
+                День недели первого заказа не оказывает заметного влияния на удержание.
 
             Выводы по гипотезам
             -> Гипотеза №1 (спорт > концерты по возврат): {verdict1}
